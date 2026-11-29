@@ -13,9 +13,9 @@ function walk(dir: string): string[] {
 }
 
 describe('样式 token 守卫', () => {
-  it('G-neutral 定稿 token 存在', () => {
+  it('纯灰阶定稿 token 存在', () => {
     expect(css).toMatch(/--bg:\s*#171818/)
-    expect(css).toMatch(/--accent:\s*#FDC75D/)
+    expect(css).toMatch(/--accent:\s*#FFFFFF/)
     expect(css).toMatch(/--on-accent:\s*#141414/)
     expect(css).toMatch(/--lb-faint:\s*#A6A6A6/)
   })

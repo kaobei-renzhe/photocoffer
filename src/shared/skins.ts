@@ -19,7 +19,7 @@ export const SKINS: SkinDefinition[] = [
     hint: '跟随系统深浅 · 匣色',
     mode: 'auto',
     base: '#171818',
-    swatches: ['#171818', '#242424', '#FDC75D']
+    swatches: ['#171818', '#242424', '#FFFFFF']
   },
   {
     id: 'night',
@@ -27,7 +27,7 @@ export const SKINS: SkinDefinition[] = [
     hint: '常驻深色 · 底板与匣壁',
     mode: 'dark',
     base: '#171818',
-    swatches: ['#171818', '#242424', '#FDC75D']
+    swatches: ['#171818', '#242424', '#FFFFFF']
   },
   {
     id: 'paper',
@@ -35,7 +35,7 @@ export const SKINS: SkinDefinition[] = [
     hint: '常驻浅色 · 暖纸感',
     mode: 'light',
     base: '#FAF6EE',
-    swatches: ['#FAF6EE', '#F4EEE3', '#7A5200']
+    swatches: ['#FAF6EE', '#F4EEE3', '#1F1F1F']
   },
   {
     id: 'contrast',
@@ -43,7 +43,7 @@ export const SKINS: SkinDefinition[] = [
     hint: '无障碍 · 高辨识度',
     mode: 'dark',
     base: '#0A0A0A',
-    swatches: ['#0A0A0A', '#141414', '#FFD97A']
+    swatches: ['#0A0A0A', '#141414', '#FFFFFF']
   }
 ]
 

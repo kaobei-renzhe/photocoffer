@@ -26,18 +26,20 @@
   --text: #F2F2F2;
   --muted: #A6A6A6;
   --faint: #8A8A8A;
-  --accent: #FDC75D;
-  --accent-2: #FFDB92;
-  --accent-soft: #50442D;
-  --accent-border: #6B5629;
-  --accent-text: #FFD87E;
+  --accent: #FFFFFF;
+  /* accent-2 只用于按钮 hover：比静止白暗一档，与按下态拉开层次 */
+  --accent-2: #E0E0E0;
+  --accent-soft: #333333;
+  --accent-border: #4A4A4A;
+  --accent-text: #FFFFFF;
   --on-accent: #141414;
-  --accent-strong: #FDC75D;
-  --focus-ring: #FDC75D;
-  --star: var(--accent);
-  --success: var(--accent);
-  --success-soft: var(--accent-soft);
-  --success-border: var(--accent-border);
+  --accent-strong: #FFFFFF;
+  --focus-ring: #FFFFFF;
+  /* star/success 从 accent 解绑：accent 变白后星级与正文、留用与选中会失去区分 */
+  --star: #D8D8D8;
+  --success: #6FBF73;
+  --success-soft: #24322A;
+  --success-border: #3A5540;
   --warn: var(--text);
   --warn-soft: var(--panel-3);
   --warn-border: var(--border-strong);
@@ -63,7 +65,7 @@
   --btn-primary-bg: var(--accent);
   --btn-primary-text: var(--on-accent);
   --btn-primary-hover: var(--accent-2);
-  --btn-primary-active: #E9B24D;
+  --btn-primary-active: #C8C8C8;
 
   /* 形状：只允许 5 档，禁止 4/6/10/14 */
   --r-1: 8px;
@@ -124,18 +126,20 @@
   --text: #1E1B16;
   --muted: #655D4E;
   --faint: #716A5A;
-  --accent: #FFC44D;
-  --accent-2: #F5B02F;
-  --accent-soft: #F9E3B6;
-  --accent-border: #E5C07A;
-  --accent-text: #7A5200;
-  --on-accent: #1E1B16;
-  --accent-strong: #A66C00;
-  --focus-ring: #A66C00;
-  --star: var(--accent);
-  --success: var(--accent-strong);
-  --success-soft: var(--accent-soft);
-  --success-border: var(--accent-border);
+  --accent: #1F1F1F;
+  /* accent-2 只用于按钮 hover：比静止黑亮一档，与按下态拉开层次 */
+  --accent-2: #3A3A3A;
+  --accent-soft: #EDEDEA;
+  --accent-border: #B8B8B0;
+  --accent-text: #1F1F1F;
+  --on-accent: #FFFFFF;
+  --accent-strong: #000000;
+  --focus-ring: #000000;
+  /* star/success 从 accent 解绑：留用绿与选中黑必须能区分 */
+  --star: #2A2A2A;
+  --success: #2E7D32;
+  --success-soft: #E4F0E6;
+  --success-border: #9CC9A2;
   --warn: var(--text);
   --warn-soft: var(--panel-3);
   --warn-border: var(--border-strong);
@@ -161,7 +165,7 @@
   --btn-primary-bg: var(--accent);
   --btn-primary-text: var(--on-accent);
   --btn-primary-hover: var(--accent-2);
-  --btn-primary-active: #E9B24D;
+  --btn-primary-active: #0A0A0A;
 }
 
 /* ============ 界面模式（设置 → 界面风格）：跟随系统 / 深 / 浅 / 高对比 ============ */
@@ -187,18 +191,20 @@
   --text: #F2F2F2;
   --muted: #A6A6A6;
   --faint: #8A8A8A;
-  --accent: #FDC75D;
-  --accent-2: #FFDB92;
-  --accent-soft: #50442D;
-  --accent-border: #6B5629;
-  --accent-text: #FFD87E;
+  --accent: #FFFFFF;
+  /* accent-2 只用于按钮 hover：比静止白暗一档，与按下态拉开层次 */
+  --accent-2: #E0E0E0;
+  --accent-soft: #333333;
+  --accent-border: #4A4A4A;
+  --accent-text: #FFFFFF;
   --on-accent: #141414;
-  --accent-strong: #FDC75D;
-  --focus-ring: #FDC75D;
-  --star: var(--accent);
-  --success: var(--accent);
-  --success-soft: var(--accent-soft);
-  --success-border: var(--accent-border);
+  --accent-strong: #FFFFFF;
+  --focus-ring: #FFFFFF;
+  /* star/success 从 accent 解绑：accent 变白后星级与正文、留用与选中会失去区分 */
+  --star: #D8D8D8;
+  --success: #6FBF73;
+  --success-soft: #24322A;
+  --success-border: #3A5540;
   --warn: var(--text);
   --warn-soft: var(--panel-3);
   --warn-border: var(--border-strong);
@@ -224,7 +230,7 @@
   --btn-primary-bg: var(--accent);
   --btn-primary-text: var(--on-accent);
   --btn-primary-hover: var(--accent-2);
-  --btn-primary-active: #E9B24D;
+  --btn-primary-active: #C8C8C8;
 }
 
 /* 浅色：常驻浅色，色值同 light 全表 */
@@ -246,18 +252,20 @@
   --text: #1E1B16;
   --muted: #655D4E;
   --faint: #716A5A;
-  --accent: #FFC44D;
-  --accent-2: #F5B02F;
-  --accent-soft: #F9E3B6;
-  --accent-border: #E5C07A;
-  --accent-text: #7A5200;
-  --on-accent: #1E1B16;
-  --accent-strong: #A66C00;
-  --focus-ring: #A66C00;
-  --star: var(--accent);
-  --success: var(--accent-strong);
-  --success-soft: var(--accent-soft);
-  --success-border: var(--accent-border);
+  --accent: #1F1F1F;
+  /* accent-2 只用于按钮 hover：比静止黑亮一档，与按下态拉开层次 */
+  --accent-2: #3A3A3A;
+  --accent-soft: #EDEDEA;
+  --accent-border: #B8B8B0;
+  --accent-text: #1F1F1F;
+  --on-accent: #FFFFFF;
+  --accent-strong: #000000;
+  --focus-ring: #000000;
+  /* star/success 从 accent 解绑：留用绿与选中黑必须能区分 */
+  --star: #2A2A2A;
+  --success: #2E7D32;
+  --success-soft: #E4F0E6;
+  --success-border: #9CC9A2;
   --warn: var(--text);
   --warn-soft: var(--panel-3);
   --warn-border: var(--border-strong);
@@ -283,7 +291,7 @@
   --btn-primary-bg: var(--accent);
   --btn-primary-text: var(--on-accent);
   --btn-primary-hover: var(--accent-2);
-  --btn-primary-active: #E9B24D;
+  --btn-primary-active: #0A0A0A;
 }
 
 /* 高对比：G1 语言 + 高对比值，全表 ≥7:1 */
@@ -305,18 +313,19 @@
   --text: #FFFFFF;
   --muted: #CCCCCC;
   --faint: #B0B0B0;
-  --accent: #FFD97A;
-  --accent-2: #FFE7AC;
-  --accent-soft: #40361F;
-  --accent-border: #7A6636;
-  --accent-text: #FFE3A3;
+  --accent: #FFFFFF;
+  --accent-2: #E0E0E0;
+  --accent-soft: #2A2A2A;
+  --accent-border: #555555;
+  --accent-text: #FFFFFF;
   --on-accent: #0A0A0A;
-  --accent-strong: #FFD97A;
-  --focus-ring: #FFD97A;
-  --star: var(--accent);
-  --success: var(--accent);
-  --success-soft: var(--accent-soft);
-  --success-border: var(--accent-border);
+  --accent-strong: #FFFFFF;
+  --focus-ring: #FFFFFF;
+  /* 高对比下 star 与 accent 同值但语义独立：保持解绑，勿改回 var(--accent) */
+  --star: #FFFFFF;
+  --success: #7ED688;
+  --success-soft: #1E2E20;
+  --success-border: #3E6B45;
   --warn: var(--text);
   --warn-soft: var(--panel-3);
   --warn-border: var(--border-strong);
@@ -342,7 +351,7 @@
   --btn-primary-bg: var(--accent);
   --btn-primary-text: var(--on-accent);
   --btn-primary-hover: var(--accent-2);
-  --btn-primary-active: #E9B24D;
+  --btn-primary-active: #C8C8C8;
 }
 
 /* 灯箱固定深色舞台：不随主界面主题变，看片时排除界面色的视觉干扰。

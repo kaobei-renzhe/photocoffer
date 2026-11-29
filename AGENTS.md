@@ -13,7 +13,7 @@
 
 ## 2. Commands（命令）
 
-全部在项目根目录 `E:/trae_projects/image-nest` 执行，用绝对路径引用文件。
+全部在项目根目录（仓库根）执行，文件引用一律用相对仓库根的路径。
 
 ```
 npm run typecheck        # TypeScript 全量检查，必须通过
@@ -43,7 +43,7 @@ npm run dist:mac         # macOS dmg 打包，需在真机验证
 ## 4. Project Structure（结构）
 
 ```
-E:/trae_projects/image-nest/
+<项目根>/
 ├── AGENTS.md                    # 本文件
 ├── openspec/
 │   ├── project.md               # 项目事实

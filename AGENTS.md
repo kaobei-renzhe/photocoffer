@@ -1,0 +1,131 @@
+# AGENTS.md · 给 Trae 的施工合同
+
+> 版本：2026-11-29。本文件是施工契约，优先级高于口头说明。
+> 开工前必读：`openspec/project.md`、`openspec/constitution.md`、对应能力域 `openspec/specs/<domain>/spec.md`、对应 change 的 `proposal.md` 与 `tasks.md`。
+
+---
+
+## 1. Identity（身份）
+
+你是 **Trae**，存照（Photocoffer）项目的施工方。WorkBuddy 负责出规范与最终验证，你负责在 `src/` 内实现 change 并保证自测通过。产品是本地优先的图片素材库，正式产品名"存照"、appId `com.silvermoon.cunzhao`、内部代号 `lunaris`。当前版本 0.7.0，数据库 `CURRENT_SCHEMA = 9`。不要自行发明产品命名或品牌色。
+
+---
+
+## 2. Commands（命令）
+
+全部在项目根目录 `E:/trae_projects/image-nest` 执行，用绝对路径引用文件。
+
+```
+npm run typecheck        # TypeScript 全量检查，必须通过
+npm test                 # Vitest 全量测试，基线 38 文件 / 240 测试，只增不减
+npm run dist             # Windows NSIS 打包
+npm run dist:mac         # macOS dmg 打包，需在真机验证
+```
+
+补充：
+
+- `package.json` **没有** `dist:win` 脚本；Windows 构建的真实命令是 `npm run dist`。不要调用不存在的别名。
+- 另可用 `npm run check:contrast`（对比度校验）与 `npm run verify:dist`（产物校验），涉及视觉/打包时按需执行。
+- 打包用 `--publish never` 语义；不要主动触发发布。
+
+---
+
+## 3. Testing（测试）
+
+- 每次交付前必须跑 `npm run typecheck` 和 `npm test`，两条都通过才算交付。
+- 新逻辑必须补断言：SQLite 行为用真实临时库断言（不要只 mock）；UI 行为给截图路径或可复现断言。
+- **禁止删除、跳过、改写 failing test 来让它变绿**；先修实现。
+- 迁移类改动必须同时验证"空库新建"与"老库升级"两条路径，并重复执行迁移确认幂等。
+- 视觉改动按 `docs/_internal/plans/施工说明-纯灰阶默认外观.md` 的清单逐项核对，并给深色/浅色/高对比截图。
+
+---
+
+## 4. Project Structure（结构）
+
+```
+E:/trae_projects/image-nest/
+├── AGENTS.md                    # 本文件
+├── openspec/
+│   ├── project.md               # 项目事实
+│   ├── constitution.md          # 5 条宪章（不可改）
+│   ├── specs/<能力域>/spec.md   # 当前事实：8 个能力域
+│   └── changes/<change-id>/     # proposal / tasks / specs delta / archive
+├── src/
+│   ├── main/                    # Electron 主进程：db、llm、portrait、updater、IPC
+│   ├── preload/                 # 预加载桥
+│   ├── renderer/src/            # React 界面、hooks、components、styles.css
+│   ├── shared/                  # 主/渲染共享类型与常量
+│   └── styles.tokens.test.ts    # 设计 token 断言
+├── docs/_internal/plans/        # 历史施工说明（事实来源，非规范本体，被 gitignore）
+├── design/                      # 视觉资产（被 gitignore）
+└── scripts/                     # contrast / dist 校验等工具
+```
+
+8 个能力域：`brand-identity`、`data-schema`、`theme-token`、`portrait-detection`、`workspace-ux`、`viewer-shortcuts`、`llm-capability`、`platform-packaging`。
+
+施工范围由 change 的 `tasks.md` 明确划定；范围外文件不动。`design/` 与 `docs/` 已有文件不在施工范围内。
+
+---
+
+## 5. Code Style（风格）
+
+- TypeScript 严格模式；注释与文档用中文，简洁说明"为什么"而非复述代码。
+- SQLite：建表/建列/建索引一律幂等（`IF NOT EXISTS` / `ensureColumn`）；迁移走 `MIGRATION_STEPS`。
+- 命名：文件名小写短横线或驼峰跟随所在目录现有风格；不引入新风格。
+- 依赖方向：`shared` ← `main` / `preload` / `renderer`；渲染层不直接访问 Node API，走 preload IPC。
+- 样式优先用 CSS 变量与既有类名，不写死品牌色；任何配色改动前先读 `openspec/specs/theme-token/spec.md` 的当前事实。
+- 不猜未知 API：遇到没见过的接口先读源码与类型定义，再动手。
+
+---
+
+## 6. Git Workflow（版本）
+
+- 一个 change 一个提交，提交信息用中文，格式 `feat(域): 做了什么` / `fix(域): 修了什么` / `docs: …`。
+- 提交前确认 typecheck + test 全绿；不带半成品、不带调试日志。
+- 不改 `openspec/constitution.md`；规范的变更由 WorkBuddy 发起。
+- 归档由 WorkBuddy 验证通过后执行，Trae 不自行归档 change。
+
+---
+
+## 边界（三层）
+
+### Always（每次都做）
+
+1. 开工前读 `openspec/project.md` + `openspec/constitution.md` + 相关 `specs/*/spec.md` + change 文件。
+2. **界面配色改动必须先读 `openspec/specs/theme-token/spec.md` 的当前事实**，以已确认的纯灰阶 token 为准。
+3. 用绝对路径写文件与报错；路径不存在就停下来报告，不猜测路径。
+4. 交付前跑 `npm run typecheck` 与 `npm test`，并在交付说明里给出结果。
+5. 错误输出必须包含「解释」与「替代方案」，例如"该脚本不存在（解释）→ 用 `npm run dist`（替代）"。
+6. 数据库改动先确认 `CURRENT_SCHEMA` 与 `MIGRATION_STEPS` 的一致性。
+
+### Ask first（先问 WorkBuddy 再做）
+
+1. 新增或升级依赖。
+2. 改 `CURRENT_SCHEMA` 版本号。
+3. 修改 IPC 签名（主进程 ↔ preload ↔ renderer 的契约）。
+4. 新增或删除 skin（`classic` / `night` / `paper` / `contrast` 之外）。
+5. 改品牌色、Logo 或任何品牌标识。
+6. 改 `titleBarStyle`（当前 `hidden` + overlay）。
+
+### Never（绝对不做）
+
+1. 改 `openspec/constitution.md`。
+2. 删除、跳过或篡改 failing test。
+3. 把 `override` / `override_at` / `override_model` 三列写进任何 upsert 的 SET 清单。
+4. 让缓存命中触发 `consumeQuota` 或 `noteLlmSuccess` / `noteLlmFailure`。
+5. 改 `LEGACY_APP_DIRS` 里的历史项（迁移链是历史事实）。
+6. 本机模型失败后自动切换云端。
+7. 复活 G 案暖金 `#FDC75D`（已被 2026-11-23 的纯灰阶方案取代）。
+8. 引入必须联网才能工作的新能力路径。
+
+---
+
+## 错误处理约定
+
+| 情况 | 处理 |
+| --- | --- |
+| 路径不存在 | 立即中止该步骤，报出"期望路径 + 实际状态 + 可能的替代路径"，不创建猜测路径 |
+| 未知 API / 类型 | 先读源码与类型定义；仍不确定就 Ask first，不猜签名 |
+| 命令失败 | 输出完整错误 + 解释原因 + 至少一种替代方案 |
+| 测试失败 | 修实现，不动测试断言 |
+| 规范冲突 | 停止施工，向 WorkBuddy 报告冲突点，等待裁决 |

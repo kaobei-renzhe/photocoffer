@@ -87,6 +87,28 @@ npm run dist:mac         # macOS dmg 打包，需在真机验证
 
 ---
 
+## 7. 改动规模判定（要写多少文档）
+
+拿到任务先判规模，按下列顺序问，**命中即停**：
+
+1. 触及下方「Ask first」六条之一（依赖 / `CURRENT_SCHEMA` / IPC 签名 / skin / 品牌标识 / `titleBarStyle`）？→ **大改动**。
+2. 跨两个以上能力域，或碰用户数据（`override` 三列 / 照片文件 / 图库目录）？→ **中改动**。
+3. 都没有 → **小改动**。
+
+补充判据：做错了**难撤销**的（schema 迁移、IPC 签名、测试断言、品牌资产），往上一档归类。
+
+| 规模 | 要写什么 | 归档 |
+| --- | --- | --- |
+| 大 | 完整四件套：`proposal.md` / `tasks.md` / specs delta | 验收全勾后写 `archive/README.md`，delta 合入 `specs/` |
+| 中 | `tasks.md` + 验收清单，可省 `proposal.md` | 同上 |
+| 小 | 不开 change；一个 commit message 够了 | 不需要 |
+
+- 判据是**影响面，不是 diff 行数**：3 行代码改了系统不变量（如把 `override` 写进 SET）是大改动；200 行文档措辞整理是小改动。
+- 已有 change 目录的后续改动沿用原 change，不另开新目录。
+- 不确定时按大改动处理，不要为了省事降级。
+
+---
+
 ## 边界（三层）
 
 ### Always（每次都做）

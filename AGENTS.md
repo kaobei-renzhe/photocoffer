@@ -139,6 +139,7 @@ npm run dist:mac         # macOS dmg 打包，需在真机验证
 6. 本机模型失败后自动切换云端。
 7. 复活 G 案暖金 `#FDC75D`（已被 2026-11-23 的纯灰阶方案取代）。
 8. 引入必须联网才能工作的新能力路径。
+9. 用 `inert` / `aria-hidden` 隐藏控件（含沉浸态背景）：用 `opacity` + `pointer-events-none`，保住 a11y 树（2026-12-01 裁决，见 `viewer-shortcuts/spec.md` §②）。
 
 ---
 

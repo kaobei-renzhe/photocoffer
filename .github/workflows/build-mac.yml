@@ -11,6 +11,9 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 jobs:
   mac:
     runs-on: macos-14
@@ -36,3 +39,13 @@ jobs:
           name: photocoffer-mac
           path: release/*.dmg
           if-no-files-found: error
+
+      # 与 build.yml 附加到同一个 draft release（按 tag 匹配）。
+      # action-gh-release 对已存在的 release 是追加文件，两条流水线各加各的，不冲突。
+      - name: Publish draft release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.dmg
+          draft: true
+          generate_release_notes: true

@@ -54,14 +54,15 @@
 
 **macOS**
 
-目前还没提供预编译的包 —— 原生模块必须在 macOS 上安装，没法在 Windows 上交叉打包。需要的话自己构建：
+- **Apple 芯片（arm64）**：在 [Releases](https://github.com/kaobei-renzhe/photocoffer/releases) 页面下载 `.dmg`。这是 CI 在 Apple 芯片 runner 上产出的预编译包。
+- **Intel 芯片（x64）**：暂无预编译包 —— 原生模块没法交叉打包，需要在 Intel Mac 上自己构建：
 
 ```bash
 npm ci
 npm run dist:mac
 ```
 
-产物在 `release/` 下，会同时产出 `arm64` 与 `x64` 两个 dmg。
+产物在 `release/` 下。注意：在哪种架构的 Mac 上构建，就产出哪种架构的 dmg（不会一次产出两个）。
 
 装好后首次打开被 Gatekeeper 拦住时：右键点「存照」→「打开」，或执行 `xattr -cr /Applications/存照.app`。原因是安装包没有 Apple 开发者签名。
 

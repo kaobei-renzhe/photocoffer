@@ -34,8 +34,8 @@ function logFile(): string {
   return current
 }
 
-/** 日志可能被贴到公开地方，先把用户目录替换掉 */
-function redact(text: string): string {
+/** 日志可能被贴到公开地方，先把用户目录替换掉；诊断包里的路径也走这里 */
+export function redact(text: string): string {
   const home = process.env.USERPROFILE || process.env.HOME
   return home ? text.split(home).join('%USERPROFILE%') : text
 }

@@ -310,6 +310,21 @@ export interface SettingsImportResult {
   needsKey: boolean
 }
 
+/** 诊断包导出结果；用户取消保存对话框时 API 返回 null */
+export interface DiagnosticExportResult {
+  /** 生成的 zip 路径 */
+  path: string
+  bytes: number
+}
+
+/** 渲染侧未捕获异常：只写主进程日志，不做界面提示 */
+export interface RendererErrorPayload {
+  message: string
+  stack?: string
+  /** 出错页面的 URL；本地 file:// 地址不含敏感信息 */
+  url?: string
+}
+
 /** 首启使用方式：整理照片 / 拍片接单 */
 export type AppUseCase = 'manage' | 'pro'
 
@@ -797,6 +812,12 @@ export interface Api {
   saveGrownFeatures: (features: GrownFeature[]) => Promise<GrownFeature[]>
   /** 关于页：版本与数据目录 */
   appInfo: () => Promise<AppInfo>
+  /** 导出脱敏诊断包（日志 + 环境信息）；取消保存时返回 null */
+  exportDiagnostic: () => Promise<DiagnosticExportResult | null>
+  /** 打开日志目录；目录不存在时自动创建 */
+  openLogDir: () => Promise<void>
+  /** 渲染侧异常写回主进程日志 */
+  reportRendererError: (payload: RendererErrorPayload) => Promise<void>
   /** 自动更新：当前状态；没配更新地址时 state = disabled */
   updateStatus: () => Promise<UpdateStatus>
   /** 是否配置了可用的更新源；未配置时关于页隐藏更新入口 */

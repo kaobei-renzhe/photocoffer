@@ -17,7 +17,8 @@ import {
 } from './importer'
 import { regroup } from './grouping'
 import { buildCsv, createBackup, restoreBackup } from './backup'
-import { log } from './logger'
+import { ensureLogDir, log } from './logger'
+import { exportDiagnostic } from './diagnostic'
 import {
   getAutoBackup,
   getClipAutoIndex,
@@ -231,6 +232,7 @@ import type {
   PickReplyPreview,
   PickSessionPatch,
   RelocatePair,
+  RendererErrorPayload,
   RetryFailedResult,
   ScenarioId,
   ThemeMode,
@@ -1365,6 +1367,32 @@ export function registerIpc(): void {
       userData,
       modelsDir: join(userData, 'models')
     }
+  })
+
+  // 诊断包只收日志与运行环境，不碰 config.json / library.db / 照片 / 图库路径
+  ipcMain.handle('diag:export', async () => {
+    const picked = await dialog.showSaveDialog({
+      title: '导出诊断日志',
+      defaultPath: join(app.getPath('documents'), 'photocoffer-diagnostic.zip'),
+      filters: [{ name: 'ZIP', extensions: ['zip'] }]
+    })
+    if (picked.canceled || !picked.filePath) return null
+    return exportDiagnostic(picked.filePath)
+  })
+
+  ipcMain.handle('diag:openLogDir', async () => {
+    const dir = await ensureLogDir()
+    const error = await shell.openPath(dir)
+    if (error) throw new Error(error)
+  })
+
+  // 渲染侧异常只落日志，不弹窗：界面自己的错误提示已经覆盖用户可见反馈
+  ipcMain.handle('diag:rendererError', (_e, payload: RendererErrorPayload) => {
+    const message = typeof payload?.message === 'string' ? payload.message : '未知渲染异常'
+    log.error('renderer', message, {
+      stack: typeof payload?.stack === 'string' ? payload.stack.slice(0, 1000) : undefined,
+      url: typeof payload?.url === 'string' ? payload.url : undefined
+    })
   })
 
   ipcMain.handle('update:status', () => updateStatus())

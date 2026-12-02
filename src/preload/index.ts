@@ -31,6 +31,9 @@ const api: Api = {
   getGrownFeatures: () => ipcRenderer.invoke('settings:grownFeatures:get'),
   saveGrownFeatures: (features) => ipcRenderer.invoke('settings:grownFeatures:save', features),
   appInfo: () => ipcRenderer.invoke('app:info'),
+  exportDiagnostic: () => ipcRenderer.invoke('diag:export'),
+  openLogDir: () => ipcRenderer.invoke('diag:openLogDir'),
+  reportRendererError: (payload) => ipcRenderer.invoke('diag:rendererError', payload),
   updateStatus: () => ipcRenderer.invoke('update:status'),
   updateEnabled: () => ipcRenderer.invoke('update:enabled'),
   updateCheck: () => ipcRenderer.invoke('update:check'),
@@ -340,6 +343,36 @@ const api: Api = {
 }
 
 contextBridge.exposeInMainWorld('api', api)
+
+// 渲染侧未捕获异常写回主进程日志：只记录，不弹窗，避免与界面自己的错误提示重复
+function reportRendererIssue(message: string, stack?: string): void {
+  try {
+    void ipcRenderer
+      .invoke('diag:rendererError', {
+        message,
+        stack: stack?.slice(0, 1000),
+        url: window.location.href
+      })
+      .catch(() => undefined)
+  } catch {
+    // 页面销毁时 ipcRenderer 可能已不可用；日志链路失败不能反过来影响页面
+  }
+}
+
+window.addEventListener('error', (event) => {
+  // isolated world 与页面不是同一个 realm，跨 realm 的 instanceof Error 恒为 false，只能鸭子类型取 stack
+  const e = event.error
+  const stack = e && typeof e.stack === 'string' ? e.stack : undefined
+  reportRendererIssue(event.message || '渲染异常', stack)
+})
+
+window.addEventListener('unhandledrejection', (event) => {
+  const e = event.reason
+  const stack = e && typeof e.stack === 'string' ? e.stack : undefined
+  const message =
+    e && typeof e.message === 'string' ? e.message : `未处理的 Promise 拒绝：${String(e)}`
+  reportRendererIssue(message, stack)
+})
 
 // 渲染层拿不到 process，这里只暴露一个平台字符串，避免用废弃的 navigator.platform
 contextBridge.exposeInMainWorld('env', { platform: process.platform })

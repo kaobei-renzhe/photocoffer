@@ -269,6 +269,10 @@ export default function SettingsDialog({
   const [transferBusy, setTransferBusy] = useState<'export' | 'import' | null>(null)
   /** 导入后需要重新载入界面才能应用主题与布局 */
   const [needReload, setNeedReload] = useState(false)
+  /** 关于页：诊断日志导出与打开日志目录的状态 */
+  const [diagMsg, setDiagMsg] = useState<string | null>(null)
+  const [diagError, setDiagError] = useState(false)
+  const [diagBusy, setDiagBusy] = useState(false)
   const [indexBusy, setIndexBusy] = useState(false)
   const [indexMsg, setIndexMsg] = useState<string | null>(null)
   const [thumbStats, setThumbStats] = useState<ThumbCacheStats | null>(null)
@@ -559,6 +563,36 @@ export default function SettingsDialog({
   }
 
   useEffect(() => window.api.onXmpProgress(setXmpProgress), [])
+
+  /** 关于页：导出脱敏诊断包；用户取消保存时不提示 */
+  const exportDiagnosticLog = async (): Promise<void> => {
+    if (diagBusy) return
+    setDiagBusy(true)
+    setDiagMsg(null)
+    setDiagError(false)
+    try {
+      const result = await window.api.exportDiagnostic()
+      if (!result) return
+      setDiagMsg(`已导出到 ${result.path}（${formatBytes(result.bytes)}）`)
+    } catch (error) {
+      setDiagError(true)
+      setDiagMsg(`导出失败：${errorText(error)}`)
+    } finally {
+      setDiagBusy(false)
+    }
+  }
+
+  /** 关于页：打开日志目录；目录不存在时主进程会自动创建 */
+  const openDiagnosticLogDir = async (): Promise<void> => {
+    setDiagMsg(null)
+    setDiagError(false)
+    try {
+      await window.api.openLogDir()
+    } catch (error) {
+      setDiagError(true)
+      setDiagMsg(`打开日志目录失败：${errorText(error)}`)
+    }
+  }
 
   const limitLabel = (mb: number): string =>
     THUMB_CACHE_LIMIT_OPTIONS.find((option) => option.value === mb)?.label ?? `${mb} MB`
@@ -2522,6 +2556,40 @@ export default function SettingsDialog({
                 {openError && (
                   <div className="text-[11px] leading-4 text-[var(--danger-text)]">{openError}</div>
                 )}
+
+                <div>
+                  <div className="text-[13.5px] mb-2">诊断日志</div>
+                  <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel-2)] px-3 py-2.5 space-y-2">
+                    <div className="text-[11px] leading-4 text-[var(--faint)]">
+                      出问题时把这份压缩包发给开发者，里面是脱敏的运行日志；不含照片、图库路径、API Key 与数据库文件。
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        className="btn h-7 px-2 text-[12px]"
+                        onClick={() => void exportDiagnosticLog()}
+                        disabled={diagBusy}
+                      >
+                        <FileText size={14} /> {diagBusy ? '导出中…' : '导出诊断日志'}
+                      </button>
+                      <button
+                        className="btn btn-ghost h-7 px-2 text-[12px]"
+                        onClick={() => void openDiagnosticLogDir()}
+                      >
+                        <FolderOpen size={14} /> 打开日志目录
+                      </button>
+                    </div>
+                    {diagMsg && (
+                      <div
+                        className="break-all text-[11px] leading-4"
+                        style={{
+                          color: diagError ? 'var(--danger-text)' : 'var(--accent-text)'
+                        }}
+                      >
+                        {diagMsg}
+                      </div>
+                    )}
+                  </div>
+                </div>
 
                 <div className="text-[12px] leading-5 text-[var(--faint)]">
                   卸载存照不会删除以上任何文件。整理成果（标签、分类、笔记、评分）保存在图库索引里，备份图库目录就等于备份了全部整理结果。

@@ -3,9 +3,13 @@ name: build-mac
 # 手动触发，或推 v* 标签时打 macOS 安装包。
 # 原生模块（better-sqlite3 / sharp / onnxruntime）按平台安装，所以只能在 macOS 上打包。
 #
-# 用 macos-13（Intel x64）：本仓库账号不支持 arm64 的 macOS runner
-# （macos-14 会直接报 "configuration 'macos-14-arm64-us-default' is not supported"）。
-# 在哪种架构构建就产出哪种 dmg，所以这里产出 x64 包；arm64 包需在 Apple 芯片 Mac 上
+# 用 macos-15（Apple Silicon arm64）产出 arm64 dmg。
+# 注意：macos-14 镜像已被 GitHub 于 2026-11-02 退役，仍写 macos-14 的 job 会在
+# 第一步之前被拒绝，报 "The configuration 'macos-14-arm64-us-default' is not supported"
+# （现象是 job 秒取消、runner_id=0、steps 为空）。
+# 参考：https://github.blog/changelog/2026-10-01-github-actions-macos-14-runner-image-retirement
+#
+# 在哪种架构构建就产出哪种 dmg，所以这里只有 arm64；Intel 包需在 Intel Mac 上
 # 执行 npm ci && npm run dist:mac 自行构建。
 
 on:
@@ -19,7 +23,7 @@ permissions:
 
 jobs:
   mac:
-    runs-on: macos-13
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 

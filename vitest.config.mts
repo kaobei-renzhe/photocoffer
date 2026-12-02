@@ -11,6 +11,9 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts']
+    include: ['src/**/*.test.ts'],
+    // CI runner 比本地慢数倍：图像导出类测试本地 <1s，CI 上曾撞 5s 默认超时。
+    // 全局兜底，避免逐个测试打补丁。
+    testTimeout: 20000
   }
 })

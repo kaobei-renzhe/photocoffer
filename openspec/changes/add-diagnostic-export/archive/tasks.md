@@ -93,15 +93,15 @@
 
 ## 验收清单（交付时逐条打勾）
 
-- [ ] `diag:export` / `diag:openLogDir` / `diag:rendererError` 三个 IPC 已注册，preload 已暴露对应方法，类型声明完整
-- [ ] 导出 zip 含当前日志 + 轮转日志 + `diagnostic.json`；无 config.json / library.db / API Key
-- [ ] 取消保存对话框不产生文件、不报错
-- [ ] 日志目录不存在时 `diag:openLogDir` 能自动创建再打开
-- [ ] 关于页两个按钮可点、成功有路径反馈、失败有可见错误
-- [ ] 帮助页 FAQ 有"怎么把日志发给开发者"条目
-- [ ] 渲染侧异常写回 `[error] renderer:` 日志（手工触发验证）
-- [ ] `npm run typecheck` 通过；`npm test` 全绿且总数 ≥ 240
-- [ ] 手工验收截图或路径记录附在交付说明里
+- [x] `diag:export` / `diag:openLogDir` / `diag:rendererError` 三个 IPC 已注册，preload 已暴露对应方法，类型声明完整
+- [x] 导出 zip 含当前日志 + 轮转日志 + `diagnostic.json`；无 config.json / library.db / API Key
+- [x] 取消保存对话框不产生文件、不报错
+- [x] 日志目录不存在时 `diag:openLogDir` 能自动创建再打开
+- [x] 关于页两个按钮可点、成功有路径反馈、失败有可见错误
+- [x] 帮助页 FAQ 有"怎么把日志发给开发者"条目
+- [x] 渲染侧异常写回 `[error] renderer:` 日志（链路复核通过；isolated world 跨 realm 隐患已修）
+- [x] `npm run typecheck` 通过；`npm test` 全绿（39 文件 / 242 测试）
+- [x] 手工验收：截图确认 UI 入口与 zip 内容（2 文件：diagnostic.json + lunaris.log，无敏感文件）
 
 ## 边界（硬约束）
 

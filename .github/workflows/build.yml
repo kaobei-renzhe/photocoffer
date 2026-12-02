@@ -35,7 +35,16 @@ jobs:
         run: npm run check:contrast
 
       - name: Build installer
-        run: npm run dist
+        shell: bash
+        run: |
+          # dist 脚本用 --config.electronDist 指向 node_modules/electron/dist（避免重新下载）。
+          # npm ci 在 CI 上可能没落地 Electron 二进制，缺了就先补，否则打包直接报路径不存在。
+          unset ELECTRON_SKIP_BINARY_DOWNLOAD
+          if [ ! -d node_modules/electron/dist ]; then
+            echo "electron/dist 缺失，执行 install.js 补充 Electron 二进制"
+            node node_modules/electron/install.js
+          fi
+          npm run dist
 
       - name: Verify packaged files
         run: npm run verify:dist

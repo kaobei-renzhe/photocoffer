@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import { errorText, explainError, friendlyError } from './errorHint'
+
+describe('friendlyError', () => {
+  it('HEIC/HEVC 报错指向系统解码器安装位置', () => {
+    const raw =
+      "Error invoking remote method 'import:paths': Error: 无法解码 HEIC（系统缺少 HEVC 图像扩展）"
+    const hint = friendlyError(raw)
+    expect(hint).toContain('HEIF 图像扩展')
+    expect(hint).toContain('设置 → 应用 → 可选功能')
+  })
+
+  it('空间不足 / 权限 / 网络 / 下载失败各有对应人话', () => {
+    expect(friendlyError('ENOSPC: no space left on device')).toContain('磁盘空间不够')
+    expect(friendlyError('EACCES: permission denied')).toContain('没有权限')
+    expect(friendlyError('请求失败：ECONNRESET')).toContain('连不上服务')
+    expect(friendlyError('模型下载失败：404')).toContain('模型下载失败')
+  })
+
+  it('用户主动取消保持原文', () => {
+    expect(friendlyError('下载已取消')).toBe('下载已取消')
+  })
+
+  it('未知错误原样返回，不吞信息', () => {
+    expect(friendlyError('某个没见过的错误')).toBe('某个没见过的错误')
+  })
+
+  it('已经是人话时不重复套话', () => {
+    const heic = friendlyError('无法解码 HEIC')
+    expect(friendlyError(heic)).toBe(heic)
+    const network = friendlyError('ECONNRESET')
+    expect(friendlyError(network)).toBe(network)
+  })
+
+  it('下载失败的人话二次映射保持稳定', () => {
+    // download 规则必须先于 network：下载人话里含"网络"，否则二次映射会被换成网络提示
+    expect(friendlyError(friendlyError('模型下载失败：404'))).toBe(friendlyError('模型下载失败：404'))
+  })
+})
+
+describe('errorText / explainError', () => {
+  it('剥掉 IPC 前缀与 Error: 前缀', () => {
+    expect(errorText(new Error("Error invoking remote method 'x': Error: boom"))).toBe('boom')
+  })
+
+  it('非 Error 输入也能取出文本', () => {
+    expect(errorText('直接字符串')).toBe('直接字符串')
+    expect(errorText(undefined)).toBe('')
+  })
+
+  it('explainError 组合清洗与映射', () => {
+    expect(
+      explainError(new Error("Error invoking remote method 'import:paths': Error: 无法解码 HEIC"))
+    ).toContain('HEIF 图像扩展')
+    expect(explainError(new Error('boom'))).toBe('boom')
+  })
+})

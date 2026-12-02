@@ -72,6 +72,7 @@ import { inAiScope, loadAiScope, type AiScope } from './lib/aiScope'
 import { estimateBatchTokens } from './lib/aiCost'
 import { quotaHintForCapability } from './lib/aiQuota'
 import { llmHint } from './lib/llmHint'
+import { errorText, explainError } from './lib/errorHint'
 import { useLayoutSizes } from './hooks/useLayoutSizes'
 import { useAppearance } from './hooks/useAppearance'
 import { useLightbox } from './hooks/useLightbox'
@@ -98,13 +99,6 @@ const SEMANTIC_CAPS: Record<SemanticCapMode, number> = { precise: 50, normal: 20
 interface Toast {
   text: string
   undo?: boolean
-}
-
-/** 主进程抛回来的错误去掉 IPC 前缀，直接给用户看 */
-function errorText(error: unknown): string {
-  return String((error as Error)?.message ?? error)
-    .replace(/^Error invoking remote method '[^']+':\s*/, '')
-    .replace(/^Error:\s*/, '')
 }
 
 export default function App() {
@@ -293,7 +287,7 @@ export default function App() {
       setTick((v) => v + 1)
       notify(`已撤销：${entry.label}`)
     } catch (error) {
-      notify(`撤销失败：${(error as Error).message}`)
+      notify(`撤销失败：${explainError(error)}`)
     }
   }, [notify])
 
@@ -605,7 +599,7 @@ export default function App() {
           setTick((value) => value + 1)
           notify(result.added === 0 ? '这张图已经在图库里了' : '已从网址存入图库')
         })
-        .catch((error) => notify(`网址导入失败：${(error as Error).message}`))
+        .catch((error) => notify(`网址导入失败：${explainError(error)}`))
     }
     window.addEventListener('dragenter', onDragEnter)
     window.addEventListener('dragover', onDragOver)
@@ -656,7 +650,7 @@ export default function App() {
           setTick((value) => value + 1)
           notify(result.added === 0 ? '这张图已经在图库里了' : '已存入图库')
         })
-        .catch((error) => notify(`粘贴失败：${(error as Error).message}`))
+        .catch((error) => notify(`粘贴失败：${explainError(error)}`))
     }
     window.addEventListener('paste', onPaste)
     return () => window.removeEventListener('paste', onPaste)
@@ -954,7 +948,7 @@ export default function App() {
         bump()
       } catch (error) {
         // IPC 层本身出错（例如主进程没准备好）时也要给用户回执，不能静默失败
-        notify(`评分失败：${(error as Error).message}`)
+        notify(`评分失败：${explainError(error)}`)
       } finally {
         aiScoringRef.current = false
         setAiScoring(false)
@@ -1039,7 +1033,7 @@ export default function App() {
       setSelectedIds([])
       bump()
     } catch (error) {
-      notify(`堆叠失败：${(error as Error).message}`)
+      notify(`堆叠失败：${explainError(error)}`)
     }
   }, [selectedIds, notify, bump])
 
@@ -1354,7 +1348,7 @@ export default function App() {
       const result = await window.api.backupLibrary()
       if (result) notify(`备份完成 · ${formatBytes(result.size)}`)
     } catch (error) {
-      notify(`备份失败：${(error as Error).message}`)
+      notify(`备份失败：${explainError(error)}`)
     }
   }
 
@@ -1373,7 +1367,7 @@ export default function App() {
       notify('已从备份恢复')
       bump()
     } catch (error) {
-      notify(`恢复失败：${(error as Error).message}`)
+      notify(`恢复失败：${explainError(error)}`)
     } finally {
       // 恢复时补齐缩略图会走导入进度条，结束后要收起来
       clearProgress()
@@ -1385,7 +1379,7 @@ export default function App() {
       const result = await window.api.exportCsv()
       if (result) notify(`已导出 ${result.count} 条素材清单`)
     } catch (error) {
-      notify(`导出失败：${(error as Error).message}`)
+      notify(`导出失败：${explainError(error)}`)
     }
   }
 
@@ -1397,7 +1391,7 @@ export default function App() {
       setClipStatus(await window.api.clipStatus())
       return true
     } catch (error) {
-      notify(`模型下载失败：${(error as Error).message}`)
+      notify(`模型下载失败：${explainError(error)}`)
       return false
     } finally {
       setClipDownload(null)
@@ -1417,7 +1411,7 @@ export default function App() {
       setClipStatus(await window.api.clipStatus())
       bump()
     } catch (error) {
-      notify(`识图失败：${(error as Error).message}`)
+      notify(`识图失败：${explainError(error)}`)
     } finally {
       setClipProgress(null)
     }
@@ -1474,7 +1468,7 @@ export default function App() {
       setSelectedIds([])
       setActiveId(null)
     } catch (error) {
-      notify(`找相似失败：${(error as Error).message}`)
+      notify(`找相似失败：${explainError(error)}`)
     }
   }
 
@@ -1510,10 +1504,7 @@ export default function App() {
       setSelectedIds([])
       setPickDeliveryTick((value) => value + 1)
     } catch (error) {
-      const text = (error as Error).message
-        .replace(/^Error invoking remote method '[^']+':\s*/, '')
-        .replace(/^Error:\s*/, '')
-      notify(`存草稿失败：${text}`)
+      notify(`存草稿失败：${explainError(error)}`)
     }
   }, [pickItemIds, pickTitle, notify])
 
@@ -1529,10 +1520,7 @@ export default function App() {
         notify(`已加入选片：${ids.length} 张`)
         setPickDeliveryTick((value) => value + 1)
       } catch (error) {
-        const text = (error as Error).message
-          .replace(/^Error invoking remote method '[^']+':\s*/, '')
-          .replace(/^Error:\s*/, '')
-        notify(`加入选片失败：${text}`)
+        notify(`加入选片失败：${explainError(error)}`)
       }
     },
     [notify]
@@ -1839,7 +1827,7 @@ export default function App() {
               await window.api.setTagParent(childId, parentId)
               bump()
             } catch (error) {
-              notify(String((error as Error).message).replace(/^Error invoking remote method '[^']+': /, ''))
+              notify(explainError(error))
             }
           }}
           onDeleteSmart={async (id) => {

@@ -7,6 +7,7 @@ import type {
   ImportResult,
   PendingImport
 } from '@shared/types'
+import { explainError } from '../lib/errorHint'
 
 const FIRST_IMPORT_TIP_KEY = 'lunaris:first-import-tip'
 
@@ -105,10 +106,7 @@ export function useImport({ library, notify, bump, setFilter }: ImportContext): 
         }
         bump()
       } catch (error) {
-        const text = (error as Error).message
-          .replace(/^Error invoking remote method '[^']+':\s*/, '')
-          .replace(/^Error:\s*/, '')
-        notify(`导入失败：${text}`)
+        notify(`导入失败：${explainError(error)}`)
       } finally {
         setImportRunning(false)
         setProgress(null)
@@ -162,7 +160,7 @@ export function useImport({ library, notify, bump, setFilter }: ImportContext): 
       }
       bump()
     } catch (error) {
-      notify(`重试失败：${(error as Error).message}`)
+      notify(`重试失败：${explainError(error)}`)
     }
   }, [notify, bump, setFilter])
 
@@ -192,10 +190,7 @@ export function useImport({ library, notify, bump, setFilter }: ImportContext): 
       notify(`刷新完成 · ${parts.join(' · ')}${roots}`)
       bump()
     } catch (error) {
-      const text = (error as Error).message
-        .replace(/^Error invoking remote method '[^']+':\s*/, '')
-        .replace(/^Error:\s*/, '')
-      notify(`刷新失败：${text}`)
+      notify(`刷新失败：${explainError(error)}`)
     } finally {
       setImportRunning(false)
       setProgress(null)

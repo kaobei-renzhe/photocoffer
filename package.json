@@ -1,6 +1,6 @@
 {
   "name": "photocoffer",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "本地优先的图片素材库：照片、相机与文字都归在这里",
   "main": "./out/main/index.js",
   "author": "silvermoon",
@@ -70,8 +70,7 @@
         {
           "target": "dmg",
           "arch": [
-            "arm64",
-            "x64"
+            "arm64"
           ]
         }
       ],
@@ -90,7 +89,8 @@
     },
     "dmg": {
       "title": "${productName} ${version}"
-    }
+    },
+    "artifactName": "photocoffer-${version}-${os}-${arch}.${ext}"
   },
   "scripts": {
     "dev": "electron-vite dev",

@@ -1,9 +1,12 @@
 name: build-mac
 
 # 手动触发，或推 v* 标签时打 macOS 安装包。
-# 原生模块（better-sqlite3 / sharp / onnxruntime）按平台安装，所以只能在 macOS 上打包；
-# 这条流水线用的是 Apple 芯片的 runner，产出 arm64 的 dmg。
-# Intel 包请在 Intel Mac 上执行 npm ci && npm run dist:mac。
+# 原生模块（better-sqlite3 / sharp / onnxruntime）按平台安装，所以只能在 macOS 上打包。
+#
+# 用 macos-13（Intel x64）：本仓库账号不支持 arm64 的 macOS runner
+# （macos-14 会直接报 "configuration 'macos-14-arm64-us-default' is not supported"）。
+# 在哪种架构构建就产出哪种 dmg，所以这里产出 x64 包；arm64 包需在 Apple 芯片 Mac 上
+# 执行 npm ci && npm run dist:mac 自行构建。
 
 on:
   workflow_dispatch:
@@ -16,7 +19,7 @@ permissions:
 
 jobs:
   mac:
-    runs-on: macos-14
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
 

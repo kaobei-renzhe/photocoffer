@@ -105,16 +105,16 @@ export function explainError(error: unknown): string  // = friendlyError(errorTe
 
 ## 验收清单
 
-- [ ] `src/renderer/src/lib/errorHint.ts` 存在，导出 `friendlyError` / `errorText` / `explainError`
-- [ ] HEIC 报错映射为含"设置 → 应用 → 可选功能 → HEIF 图像扩展"的短句
-- [ ] 空间不足 / 权限 / 网络 / 下载失败各有对应人话；未知错误原样返回
-- [ ] 匹配用 `includes` 关键词，不做精确全等
-- [ ] 三个主透传点（导入/模型下载/识图）已改用 `explainError`，前缀保留
-- [ ] 其余 10 个 notify 透传点（9 处裸 `error.message` + 1 处自带 replace）统一改用 `explainError`，`App.tsx` 不再有 `(error as Error).message` 直接进 notify
-- [ ] `console.error` / `throw` / 状态设置等非 toast 场景未被改动
-- [ ] `errorHint.test.ts` 覆盖映射与清洗，`npm test` 全绿且 ≥ 242
-- [ ] `npm run typecheck` 通过
-- [ ] 手工验收：Windows 上导入一张 HEIC（没装扩展时）→ toast 显示"去哪装扩展"而非技术黑话（若本机装了扩展，可用单测证据替代）
+- [x] `src/renderer/src/lib/errorHint.ts` 存在，导出 `friendlyError` / `errorText` / `explainError`
+- [x] HEIC 报错映射为含"设置 → 应用 → 可选功能 → HEIF 图像扩展"的短句
+- [x] 空间不足 / 权限 / 网络 / 下载失败各有对应人话；未知错误原样返回
+- [x] 匹配用 `includes` 关键词，不做精确全等
+- [x] 三个主透传点（导入/模型下载/识图）已改用 `explainError`，前缀保留
+- [x] 其余 10 个 notify 透传点（9 处裸 `error.message` + 1 处自带 replace）统一改用 `explainError`；第二轮补修了首轮漏列的 4 处，穷举 grep（含变量中转变体）0 命中
+- [x] `console.error` / `throw` / 状态设置等非 toast 场景未被改动
+- [x] `errorHint.test.ts` 覆盖映射与清洗 + download 幂等断言，`npm test` 全绿（40 文件 / 251 测试）
+- [x] `npm run typecheck` 通过
+- [x] 手工验收：以 `importer.ts:436` 原始 throw 文案做单测断言（施工单允许的替代方式），实测 HEIC → "去哪装扩展"人话
 
 ## 边界（硬约束）
 

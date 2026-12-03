@@ -38,8 +38,108 @@ jobs:
       - name: Build dmg
         run: npm run dist:mac
         env:
-          # 没有签名证书时跳过签名，产出的包首次打开需要右键「打开」
+          # identity 已在 package.json 显式写成 "-"（ad-hoc 签名），这里是双保险：
+          # 万一 identity 被误删，宁可彻底跳过签名，也不要在 runner 上捞到杂证书。
+          # 注意：identity 非空时 electron-builder 根本不读这个变量（见 macCodeSign.js findIdentity）。
+          # 而"跳过签名"会被下面的 Verify code signature 硬性拦下，不会流到 release。
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      # 签名守卫：防止"签名静默失效"回归。
+      # 背景：v0.8.1 因 identity: null，app 完全无签名；用户下载后打上 quarantine，
+      #       Apple 芯片上直接报「"存照.app"已损坏」，且系统设置里连「仍要打开」都不出现
+      #       （该按钮只在签名有效时才有）。
+      # 三种状态必须能区分：
+      #   ① 签名完全缺失 → codesign 报 "not signed at all" → 失败
+      #   ② ad-hoc 有效未公证 → codesign 通过 + Signature=adhoc → 通过（spctl 必然 rejected）
+      #   ③ 签名无效/被篡改 → codesign 报 invalid → 失败
+      # 关键：绝不能用 spctl 退出码做判据——未公证的包 spctl 一律 rejected，
+      #       且 ad-hoc 与"完全没签名"的 spctl 输出几乎无法区分。
+      - name: Verify code signature
+        run: |
+          set -euo pipefail
+
+          # electron-builder 的中间产物目录随架构变（mac / mac-arm64 / mac-universal），
+          # 用宽匹配找 .app，排除 node_modules 里的假目录。
+          APP=$(find release -name '*.app' -type d -not -path '*/node_modules/*' 2>/dev/null | head -n 1)
+          if [ -z "${APP:-}" ]; then
+            echo "::error::release/ 下没找到 .app，打包可能已失败（或 electron-builder 清理了中间产物）"
+            ls -la release/ || true
+            exit 1
+          fi
+          echo "被测应用：$APP"
+          echo
+
+          DETAIL=$(codesign -dv --verbose=4 "$APP" 2>&1 || true)
+          echo "---- codesign -dv --verbose=4 ----"
+          echo "$DETAIL"
+          echo
+
+          set +e
+          VERIFY_OUT=$(codesign --verify --deep --strict --verbose=2 "$APP" 2>&1)
+          VERIFY_RC=$?
+          set -e
+
+          echo "---- codesign --verify --deep --strict (exit=$VERIFY_RC) ----"
+          echo "$VERIFY_OUT"
+          echo
+
+          if [ "$VERIFY_RC" -ne 0 ]; then
+            if echo "$VERIFY_OUT" | grep -qi 'not signed at all'; then
+              echo "::error title=状态1签名完全缺失::app 没有任何代码签名。"
+              echo "::error::Apple 芯片内核要求 arm64 代码必须携带有效签名，用户下载后会看到「已损坏」且无法放行。"
+              echo "::error::请检查 package.json -> build.mac.identity 是否被改回 null 或删除（必须是 \"-\"）。"
+            else
+              echo "::error title=状态3签名无效::app 有签名但与 bundle 内容不匹配。"
+              echo "::error::常见原因：签名之后又改动了 contents；或 asarUnpack 的原生模块未被签名。"
+            fi
+            exit 1
+          fi
+
+          SIGN_KIND="unknown"
+          if echo "$DETAIL" | grep -qE 'Signature=adhoc|flags=0x[0-9a-f]+\([^)]*adhoc'; then
+            SIGN_KIND="adhoc"
+          elif echo "$DETAIL" | grep -q 'Authority=Developer ID Application'; then
+            SIGN_KIND="developer-id"
+          fi
+
+          if [ "$SIGN_KIND" = "unknown" ]; then
+            echo "::error title=签名类型无法识别::签名有效，但既不是 ad-hoc 也不是 Developer ID。"
+            exit 1
+          fi
+
+          if [ "$SIGN_KIND" = "adhoc" ]; then
+            echo "OK 状态2：ad-hoc 签名有效（未公证，符合预期）"
+            if echo "$DETAIL" | grep -qE 'flags=0x[0-9a-f]+\([^)]*runtime'; then
+              echo "::error title=hardened runtime 未关闭::ad-hoc 签名 + hardened runtime 会让原生模块被库校验拒绝，应用启动即闪退。"
+              echo "::error::请确认 package.json -> build.mac.hardenedRuntime 为 false。"
+              exit 1
+            fi
+            echo "OK hardened runtime 已关闭（flags 无 runtime）"
+          else
+            echo "OK 检测到 Developer ID 签名（强于 ad-hoc，放行）"
+            echo "::notice::若已接入公证，Gatekeeper 应直接放行；未公证时用户仍需手动授权。"
+          fi
+
+          set +e
+          SPCTL_OUT=$(spctl --assess --type execute --verbose=4 "$APP" 2>&1)
+          SPCTL_RC=$?
+          set -e
+          echo
+          echo "---- spctl --assess --type execute (exit=$SPCTL_RC) ----"
+          echo "$SPCTL_OUT"
+          echo
+
+          if [ "$SPCTL_RC" -eq 0 ]; then
+            echo "OK Gatekeeper 通过（已公证场景）"
+          elif [ "$SIGN_KIND" = "adhoc" ]; then
+            echo "::warning::Gatekeeper rejected —— 预期行为：ad-hoc 签名无法公证。"
+            echo "::warning::用户首次打开需在「系统设置 -> 隐私与安全性 -> 仍要打开」放行一次（macOS 15 起右键「打开」已失效）。"
+          else
+            echo "::warning::Developer ID 已签名但未公证，Gatekeeper rejected（预期）"
+          fi
+
+          echo
+          echo "签名校验全部通过，可以上传产物。"
 
       - uses: actions/upload-artifact@v4
         with:

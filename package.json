@@ -76,7 +76,7 @@
       ],
       "category": "public.app-category.photography",
       "icon": "build/icon-mac.png",
-      "identity": null,
+      "identity": "-",
       "files": [
         "out/**/*",
         "package.json",
@@ -85,7 +85,9 @@
         "!**/node_modules/onnxruntime-node/bin/napi-*/linux/**",
         "!**/node_modules/@img/sharp-win32-*/**",
         "!**/node_modules/@img/sharp-linux-*/**"
-      ]
+      ],
+      "hardenedRuntime": false,
+      "notarize": false
     },
     "dmg": {
       "title": "${productName} ${version}"

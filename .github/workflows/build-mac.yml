@@ -33,7 +33,41 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        # --include=optional 必须显式写：sharp 的原生二进制（@img/sharp-darwin-arm64）是
+        # optional dependency，npm 装不上时**不会报错**、静默跳过，npm ci 照样 success。
+        # v0.8.1/v0.8.2 就是这样产出了缺 sharp 的 dmg，用户打开直接崩。
+        run: npm ci --include=optional
+
+      # 打包前守卫：确认当前平台（darwin-arm64）的原生模块真的装上了。
+      # 只查 node_modules 还不够——下面 Build dmg 之后还有一道查最终产物的。
+      - name: Verify native modules (darwin-arm64)
+        run: |
+          set -euo pipefail
+          missing=0
+
+          for pkg in "@img/sharp-darwin-arm64" "@img/sharp-libvips-darwin-arm64"; do
+            if [ -d "node_modules/$pkg" ]; then
+              echo "OK  node_modules/$pkg"
+            else
+              echo "::error title=缺少原生模块::$pkg 不存在"
+              missing=1
+            fi
+          done
+
+          BINDING="node_modules/onnxruntime-node/bin/napi-v6/darwin/arm64/onnxruntime_binding.node"
+          if [ -f "$BINDING" ]; then
+            echo "OK  $BINDING"
+          else
+            echo "::error title=缺少原生模块::$BINDING 不存在"
+            missing=1
+          fi
+
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::native 模块缺失，npm ci 跳过了 optional dependencies（失败时 npm 不报错）。"
+            echo "::error::确认 npm ci 带了 --include=optional，且 registry 可访问。"
+            exit 1
+          fi
+          echo "打包前检查通过。"
 
       - name: Build dmg
         run: npm run dist:mac
@@ -43,6 +77,53 @@ jobs:
           # 注意：identity 非空时 electron-builder 根本不读这个变量（见 macCodeSign.js findIdentity）。
           # 而"跳过签名"会被下面的 Verify code signature 硬性拦下，不会流到 release。
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      # 产物守卫：直接检查用户最终拿到的 .app 里有没有当前平台的原生模块。
+      # 打包前查 node_modules 只是预防；这里查的是成品，坏包不可能从这里溜过去。
+      - name: Verify native modules in packaged app
+        run: |
+          set -euo pipefail
+
+          APP=$(find release -name '*.app' -type d -not -path '*/node_modules/*' 2>/dev/null | head -n 1)
+          if [ -z "${APP:-}" ]; then
+            echo "::error::release/ 下没找到 .app，打包可能已失败"
+            ls -la release/ || true
+            exit 1
+          fi
+          echo "被测应用：$APP"
+          echo
+
+          UNPACKED="$APP/Contents/Resources/app.asar.unpacked/node_modules"
+          missing=0
+
+          for pkg in "@img/sharp-darwin-arm64" "@img/sharp-libvips-darwin-arm64"; do
+            if [ -d "$UNPACKED/$pkg" ]; then
+              echo "OK  $pkg"
+            else
+              echo "::error title=产物缺少原生模块::$pkg 不在 .app 里"
+              echo "::error::用户打开会报 Could not load the sharp module using the darwin-arm64 runtime"
+              missing=1
+            fi
+          done
+
+          BINDING="$UNPACKED/onnxruntime-node/bin/napi-v6/darwin/arm64/onnxruntime_binding.node"
+          if [ -f "$BINDING" ]; then
+            echo "OK  onnxruntime darwin-arm64 binding"
+          else
+            echo "::error title=产物缺少原生模块::onnxruntime darwin-arm64 binding 不在 .app 里"
+            echo "::error::语义检索在 macOS 上会崩"
+            missing=1
+          fi
+
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::产物里的 darwin-arm64 原生模块不完整，不能发布。"
+            echo "---- 实际 unpacked 的 @img 内容 ----"
+            ls -la "$UNPACKED/@img/" 2>/dev/null || echo "（@img 目录不存在）"
+            echo "---- 实际 unpacked 的 onnxruntime 平台 ----"
+            ls -la "$UNPACKED/onnxruntime-node/bin/napi-v6/" 2>/dev/null || echo "（onnxruntime 目录不存在）"
+            exit 1
+          fi
+          echo "产物检查通过。"
 
       # 签名守卫：防止"签名静默失效"回归。
       # 背景：v0.8.1 因 identity: null，app 完全无签名；用户下载后打上 quarantine，

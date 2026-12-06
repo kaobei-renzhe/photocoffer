@@ -121,6 +121,19 @@ jobs:
             ls -la "$UNPACKED/@img/" 2>/dev/null || echo "（@img 目录不存在）"
             echo "---- 实际 unpacked 的 onnxruntime 平台 ----"
             ls -la "$UNPACKED/onnxruntime-node/bin/napi-v6/" 2>/dev/null || echo "（onnxruntime 目录不存在）"
+            echo
+            # 关键区分：文件是"完全没打包"还是"被打进 asar 内部而非 unpacked"。
+            # 前者是 files/依赖收集问题，后者是 asarUnpack glob 问题，修法完全不同。
+            echo "---- app.asar 内部是否含 sharp-darwin / onnxruntime darwin ----"
+            ASAR="$APP/Contents/Resources/app.asar"
+            if [ -f "$ASAR" ]; then
+              npx --yes asar list "$ASAR" 2>/dev/null | grep -iE 'sharp-darwin|sharp-libvips-darwin|onnxruntime.*darwin' | head -20 || echo "（asar 内无匹配）"
+            else
+              echo "（app.asar 不存在）"
+            fi
+            echo
+            echo "---- node_modules 现状（打包前守卫时的状态）----"
+            ls -la node_modules/@img/ 2>/dev/null || echo "（node_modules/@img 不存在）"
             exit 1
           fi
           echo "产物检查通过。"

@@ -18,15 +18,7 @@
     "files": [
       "out/**/*",
       "package.json",
-      "build/icon.png",
-      "!**/node_modules/onnxruntime-node/bin/napi-*/darwin/**",
-      "!**/node_modules/onnxruntime-node/bin/napi-*/linux/**",
-      "!**/node_modules/onnxruntime-node/bin/napi-*/win32/arm64/**",
-      "!**/node_modules/onnxruntime-node/bin/napi-*/win32/x64/DirectML.dll",
-      "!**/node_modules/onnxruntime-node/bin/napi-*/win32/x64/dxil.dll",
-      "!**/node_modules/onnxruntime-node/bin/napi-*/win32/x64/dxcompiler.dll",
-      "!**/node_modules/@img/sharp-darwin-*/**",
-      "!**/node_modules/@img/sharp-linux-*/**"
+      "build/icon.png"
     ],
     "publish": [
       {
@@ -80,7 +72,11 @@
       "files": [
         "out/**/*",
         "package.json",
-        "build/icon.png"
+        "build/icon.png",
+        "!**/node_modules/onnxruntime-node/bin/napi-*/win32/**",
+        "!**/node_modules/onnxruntime-node/bin/napi-*/linux/**",
+        "!**/node_modules/@img/sharp-win32-*/**",
+        "!**/node_modules/@img/sharp-linux-*/**"
       ],
       "hardenedRuntime": false,
       "notarize": false
